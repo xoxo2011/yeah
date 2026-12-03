@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,23 +7,10 @@
     <style>
         body {
             background-color: #0000ff;
-            background-image: url('https://web.archive.org/web/20260818133737im_/https://cs.gettysburg.edu/~duncjo01/archive/patterns/windows/Windows%2095&98/INSTALL.bmp');
+            background-image: url('https://internetpatternbook.neocities.org/img/float_cloud_white.jpg');
             color: #ffffff;
             margin: 0;
             padding: 0;
-        }
-        .nav-box {
-            border: 3px solid #ffffff;
-            background-color: rgba(0,0,0,0.5);
-            padding: 10px;
-            display: inline-block;
-            box-shadow: 0px 4px 8px rgba(0,0,0,0.6);
-        }
-        .nav-box img {
-            width: 150px;
-            height: 200px;
-            object-fit: cover;
-            display: block;
         }
         hr {
             border: none;
@@ -48,19 +35,127 @@
             vertical-align: middle;
             height: 35px;
         }
+        footer img.big {
+            height: 60px;
+        }
     </style>
 </head>
 <body>
 
-<!-- 1. Top Header (Welcome & Slogan) -->
+<!-- 1. Top Header (Click the snowman for the secret music player) -->
 <div style="text-align: center; padding-top: 20px;">
-    <img src="https://web.archive.org/web/20260818133737im_/https://web.archive.org/web/20091020054106im_/http://geocities.com/pakasibes/welcome.gif" alt="Welcome" style="filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8));">
+    <a href="#" onclick="var p=document.getElementById('secret-player'); p.style.display=(p.style.display=='none')?'block':'none'; return false;">
+        <img src="https://web.archive.org/web/20091027061617im_/http://www.geocities.com/r_bitunjac/christmas_frosty_tiphat.gif" alt="Welcome" style="filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8));">
+    </a>
     <p style="color: white; font-family: sans-serif; font-size: 14px; margin: 8px 0 20px 0; letter-spacing: 1px; text-shadow: 1px 1px 2px #000;">
-      Multimedia That Will Make you say YEAH! | V2.0
+      Multimedia That Will Make you say YEAH! | V2.1
     </p>
+
+    <!-- SECRET MUSIC PLAYER (hidden until the snowman is clicked) -->
+    <div id="secret-player" style="display: none; margin: 0 auto 20px auto; width: 340px; padding: 12px; background: rgba(0,0,0,0.75); border: 2px solid #ffffff; font-family: sans-serif; font-size: 13px;">
+        <b>&#9835; TCHAIKOVSKY: Nutcracker Ballet &#9835;</b><br><br>
+
+        <!-- The song list is filled in automatically from the SONGS list in the script below -->
+        <select id="song-list" onchange="playSong()" style="width: 100%; margin-bottom: 10px;"></select>
+
+        <div id="now" style="margin-bottom: 10px; min-height: 16px; font-size: 12px;">Pick a song and press play!</div>
+
+        <audio id="player" controls style="width: 100%;">
+            Your browser does not support audio.
+        </audio>
+
+        <br><br>
+        <button onclick="prevSong()">&#9664;&#9664; Prev</button>
+        <button onclick="nextSong()">Next &#9654;&#9654;</button>
+        <button onclick="shuffleSong()">Shuffle</button>
+    </div>
 </div>
+
+<script>
+    // ======================================================
+    //  YOUR 24 SONGS: edit this list.
+    //  Format:  ["Song name", "link to the mp3"],
+    //  Archive.org links look like:
+    //  https://archive.org/download/ITEM_NAME/FILE_NAME.mp3
+    // ======================================================
+    var SONGS = [
+        ["01. Overture", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/01.Overture.mp3"],
+        ["02. Lighting of the Christmas Tree", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/02.LightingOfTheChristmasTree.mp3"],
+        ["03. March", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/03.March.mp3"],
+        ["04. Children's Galop and Dance of the Parents", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/04.ChildrensGalopAndDanceOfTheParents.mp3"],
+        ["05. Dance Scene- Presents for the Children", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/05.DanceScene-PresentsForTheChildren.mp3"],
+        ["06. Scene and Grandfather's Dance", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/06.SceneAndGrandfathersDance.mp3"],
+        ["07. Scene- Departure of Guests; Bedtime; Magic Spell Begins", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/07.Scene-DepartureOfGuestsBedtimeMagicSpellBegins.mp3"],
+        ["08. Scene- Battle and Transformation of Nutcracker", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/08.Scene-BattleAndTransformationOfNutcracker.mp3"],
+        ["09. Scene- Journey through the Snow", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/09.Scene-JourneyThroughTheSnow.mp3"],
+        ["10. Waltz of the Snowflakes", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/10.WaltzOfTheSnowflakes.mp3"],
+        ["11. Scene- The Magic Castle", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/11.Scene-TheMagicCastle.mp3"],
+        ["12. Scene- Festival", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/12.Scene-Festival.mp3"],
+        ["13. Chocolate (Spanish Dance)", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/13.ChocolatespanishDance.mp3"],
+        ["14. Coffee (Arabian Dance)", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/14.CoffeearabianDance.mp3"],
+        ["15. Tea (Chinese Dance)", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/15.TeachineseDance.mp3"],
+        ["16. Trepak (Russian Dance)", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/16.TrepakrussianDance.mp3"],
+        ["17. Danse des Mirlitons", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/17.DanseDesMirlitons.mp3"],
+        ["18. Mere Gigogne and the Clowns", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/18.MereGigogneAndTheClowns.mp3"],
+        ["19. Waltz of the Flowers", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/19.WaltzOfTheFlowers.mp3"],
+        ["20. Pas de Deux", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/20.PasDeDeux.mp3"],
+        ["21. Prince Charming's Solo", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/21.PrinceCharmingsSolo.mp3"],
+        ["22. Dance of the Sugar-Plum Fairies", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/22.DanceOfTheSugar-plumFairies.mp3"],
+        ["23. Coda", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/23.Coda.mp3"],
+        ["24. Waltz Finale and Apotheosis", "https://archive.org/download/TCHAIKOVSKYNutcrackerBalletcomplete/24.WaltzFinaleAndApotheosis.mp3"]
+    ];
+    // ======================================================
+
+    var player = document.getElementById('player');
+    var list = document.getElementById('song-list');
+    var now = document.getElementById('now');
+
+    // Build the dropdown from the SONGS list
+    for (var i = 0; i < SONGS.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = SONGS[i][0];
+        list.appendChild(opt);
+    }
+
+    // Load the first song (does not autoplay until the visitor presses play)
+    player.src = SONGS[0][1];
+
+    function playSong() {
+        var s = SONGS[list.value];
+        player.src = s[1];
+        now.textContent = '\u266B ' + s[0];
+        player.play();
+    }
+    function nextSong() {
+        list.selectedIndex = (list.selectedIndex + 1) % SONGS.length;
+        playSong();
+    }
+    function prevSong() {
+        list.selectedIndex = (list.selectedIndex - 1 + SONGS.length) % SONGS.length;
+        playSong();
+    }
+    function shuffleSong() {
+        var r;
+        do { r = Math.floor(Math.random() * SONGS.length); }
+        while (r === list.selectedIndex && SONGS.length > 1);
+        list.selectedIndex = r;
+        playSong();
+    }
+
+    // When a song ends, play the next one
+    player.onended = nextSong;
+
+    // If a link is broken, tell the visitor instead of staying silent
+    player.onerror = function () {
+        now.textContent = 'Could not load this song. Check its link in the SONGS list.';
+    };
+</script>
+
 <hr><br>
 <br><br>
+</body>
+</html>
 
 <!-- 3. Bottom Row: 3 Image Boxes with Red Titles Underneath -->
 <table width="80%" border="0" align="center" cellspacing="0" cellpadding="10">
@@ -112,11 +207,6 @@
 <hr><br>
 <br><br>
 
-
-
-
-
-
 <!-- 4. "About" Section -->
 <div style="width: 80%; margin: 0 auto; text-align: center;">
     <hr>
@@ -133,11 +223,12 @@
 
 <!-- Footer -->
 <footer>
-  All rights belong to their owners. | 
-  <a href="mailto:windowsxplover99@gmail.com"><img src="https://ftpmirror.infania.net/sites/www.heathersanimations.net/webdesign1/e2.gif" alt="email" height="46" border="0"></a> | 
-  Graphics from: <a href="https://ftpmirror.infania.net/sites/www.heathersanimations.net/index.html"><img src="https://ftpmirror.infania.net/sites/www.heathersanimations.net/heathersanim.gif" alt="Heathers Animations" height="46" border="0"></a> and <a href="https://gifcities.org/"><img src="https://gifcities.org/static/gifsearch/ia-logo.svg" alt="gifcities" height="46" border="0"></a>| 
-  <a href="https://xoxo2011.github.io/yeah/archive.html"><img src="https://web.archive.org/web/20091021144721im_/http://www.geocities.com/escritura1964/archivesanim.gif" alt="archive" height="46" border="0"></a> | 
-  <img src="https://9front.org/img/killing.png" alt="supportpalestine" height="35" border="0">
+  All rights belong to their owners. |
+  <a href="mailto:windowsxplover99@gmail.com"><img src="https://ftpmirror.infania.net/sites/www.heathersanimations.net/webdesign1/e2.gif" alt="email"></a> |
+  <a href="https://archive.org/download/Santa_Claus_in_Trouble/SantaClaus.rar"><img class="big" src="https://web.archive.org/web/20091026075400im_/http://geocities.com/dagimaus1/surprise.gif" alt="present"></a> |
+  Graphics from: <a href="https://ftpmirror.infania.net/sites/www.heathersanimations.net/index.html"><img src="https://ftpmirror.infania.net/sites/www.heathersanimations.net/heathersanim.gif" alt="Heathers Animations"></a> and <a href="https://gifcities.org/"><img src="https://gifcities.org/static/gifsearch/ia-logo.svg" alt="gifcities"></a> |
+  <a href="https://xoxo2011.github.io/yeah/archive.html"><img src="https://web.archive.org/web/20091021144721im_/http://www.geocities.com/escritura1964/archivesanim.gif" alt="archive"></a> |
+  <img src="https://9front.org/img/killing.png" alt="supportpalestine">
 </footer>
 
 </body>
